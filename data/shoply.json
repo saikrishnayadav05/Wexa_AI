@@ -1,0 +1,79 @@
+{
+  "teams": [
+    { "id": "team-platform", "name": "Platform", "slack": "#platform" },
+    { "id": "team-payments", "name": "Payments", "slack": "#payments" },
+    { "id": "team-commerce", "name": "Commerce", "slack": "#commerce" },
+    { "id": "team-data", "name": "Data", "slack": "#data" }
+  ],
+  "people": [
+    { "id": "p-riya", "name": "Riya Sharma", "role": "Staff Engineer", "handle": "@riya" },
+    { "id": "p-amit", "name": "Amit Patel", "role": "Senior Engineer", "handle": "@amit" },
+    { "id": "p-sara", "name": "Sara Chen", "role": "Engineering Manager", "handle": "@sara" },
+    { "id": "p-jordan", "name": "Jordan Lee", "role": "SRE", "handle": "@jordan" },
+    { "id": "p-priya", "name": "Priya Nair", "role": "Backend Engineer", "handle": "@priya" },
+    { "id": "p-marcus", "name": "Marcus Webb", "role": "Platform Engineer", "handle": "@marcus" },
+    { "id": "p-elena", "name": "Elena Rossi", "role": "Data Engineer", "handle": "@elena" },
+    { "id": "p-dev", "name": "Dev Singh", "role": "On-call Lead", "handle": "@dev" }
+  ],
+  "memberships": [
+    { "personId": "p-riya", "teamId": "team-payments" },
+    { "personId": "p-amit", "teamId": "team-payments" },
+    { "personId": "p-sara", "teamId": "team-commerce" },
+    { "personId": "p-jordan", "teamId": "team-platform" },
+    { "personId": "p-priya", "teamId": "team-commerce" },
+    { "personId": "p-marcus", "teamId": "team-platform" },
+    { "personId": "p-elena", "teamId": "team-data" },
+    { "personId": "p-dev", "teamId": "team-platform" }
+  ],
+  "onCall": [
+    { "personId": "p-riya", "teamId": "team-payments", "shift": "primary" },
+    { "personId": "p-jordan", "teamId": "team-platform", "shift": "primary" },
+    { "personId": "p-sara", "teamId": "team-commerce", "shift": "primary" },
+    { "personId": "p-elena", "teamId": "team-data", "shift": "primary" }
+  ],
+  "services": [
+    { "id": "webstore", "name": "Web Store", "layer": "edge", "tier": "critical", "description": "Customer-facing storefront", "teamId": "team-commerce" },
+    { "id": "mobile-api", "name": "Mobile API", "layer": "edge", "tier": "critical", "description": "Mobile app backend", "teamId": "team-commerce" },
+    { "id": "checkout", "name": "Checkout", "layer": "app", "tier": "critical", "description": "Cart and order flow", "teamId": "team-commerce" },
+    { "id": "search", "name": "Search", "layer": "app", "tier": "standard", "description": "Product search API", "teamId": "team-commerce" },
+    { "id": "auth", "name": "Auth", "layer": "app", "tier": "critical", "description": "Authentication service", "teamId": "team-platform" },
+    { "id": "catalog", "name": "Catalog", "layer": "app", "tier": "standard", "description": "Product catalog service", "teamId": "team-commerce" },
+    { "id": "payments", "name": "Payments", "layer": "app", "tier": "critical", "description": "Payment processing", "teamId": "team-payments" },
+    { "id": "inventory", "name": "Inventory", "layer": "app", "tier": "standard", "description": "Stock levels and reservations", "teamId": "team-commerce" },
+    { "id": "notifications", "name": "Notifications", "layer": "app", "tier": "standard", "description": "Order and marketing notifications", "teamId": "team-platform" },
+    { "id": "wallet", "name": "Wallet", "layer": "app", "tier": "standard", "description": "Stored value and refunds", "teamId": "team-payments" },
+    { "id": "ledger-db", "name": "Ledger DB", "layer": "data", "tier": "critical", "description": "Financial ledger database", "teamId": "team-data" },
+    { "id": "redis", "name": "Redis", "layer": "data", "tier": "critical", "description": "Shared cache and sessions", "teamId": "team-platform" },
+    { "id": "auth-db", "name": "Auth DB", "layer": "data", "tier": "critical", "description": "User credentials store", "teamId": "team-data" },
+    { "id": "inventory-db", "name": "Inventory DB", "layer": "data", "tier": "standard", "description": "Inventory persistence", "teamId": "team-data" },
+    { "id": "search-index", "name": "Search Index", "layer": "data", "tier": "standard", "description": "Elasticsearch cluster", "teamId": "team-data" },
+    { "id": "email-gw", "name": "Email Gateway", "layer": "platform", "tier": "standard", "description": "Transactional email provider", "teamId": "team-platform" },
+    { "id": "sms-gw", "name": "SMS Gateway", "layer": "platform", "tier": "standard", "description": "SMS delivery provider", "teamId": "team-platform" },
+    { "id": "cdn", "name": "CDN", "layer": "platform", "tier": "standard", "description": "Static asset delivery", "teamId": "team-platform" }
+  ],
+  "dependencies": [
+    { "from": "webstore", "to": "checkout", "kind": "sync" },
+    { "from": "webstore", "to": "search", "kind": "sync" },
+    { "from": "webstore", "to": "auth", "kind": "sync" },
+    { "from": "webstore", "to": "cdn", "kind": "sync" },
+    { "from": "mobile-api", "to": "checkout", "kind": "sync" },
+    { "from": "mobile-api", "to": "search", "kind": "sync" },
+    { "from": "mobile-api", "to": "auth", "kind": "sync" },
+    { "from": "checkout", "to": "payments", "kind": "sync" },
+    { "from": "checkout", "to": "inventory", "kind": "sync" },
+    { "from": "checkout", "to": "auth", "kind": "sync" },
+    { "from": "checkout", "to": "notifications", "kind": "async" },
+    { "from": "payments", "to": "wallet", "kind": "sync" },
+    { "from": "payments", "to": "ledger-db", "kind": "sync" },
+    { "from": "payments", "to": "redis", "kind": "sync" },
+    { "from": "wallet", "to": "ledger-db", "kind": "sync" },
+    { "from": "inventory", "to": "catalog", "kind": "sync" },
+    { "from": "inventory", "to": "inventory-db", "kind": "sync" },
+    { "from": "search", "to": "search-index", "kind": "sync" },
+    { "from": "search", "to": "catalog", "kind": "sync" },
+    { "from": "auth", "to": "auth-db", "kind": "sync" },
+    { "from": "auth", "to": "redis", "kind": "sync" },
+    { "from": "notifications", "to": "email-gw", "kind": "sync" },
+    { "from": "notifications", "to": "sms-gw", "kind": "sync" }
+  ]
+}

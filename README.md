@@ -1,0 +1,132 @@
+# Pulse — Shoply blast radius
+
+**Pulse** is a small ops console for a fake e-commerce company (**Shoply**). Pick a service that is down and instantly see blast radius, dependency paths, shared fate, and who to page.
+
+Built for the Wexa AI CognoDB take-home assignment.
+
+## Why a graph database?
+
+Shoply is not a table of services. It is a **directed dependency graph**: Checkout depends on Payments, Payments depends on Redis, Web Store depends on Checkout, and so on.
+
+When Redis fails, the interesting question is: *everything that can reach Redis by following `DEPENDS_ON` backwards, at unknown depth*. That is a natural graph traversal.
+
+In SQL you would need recursive CTEs, repeated self-joins, and separate queries to reconstruct paths and find on-call owners. In Cypher, variable-length paths (`*1..5`), path unpacking, and pattern matching are first-class. Pulse uses that to answer:
+
+- **Blast radius** — what upstream services fail or degrade
+- **Paths** — the exact chain from impacted service to the failed node
+- **Shared fate** — pairs of services that both depend on the same hidden dependency
+- **Who to page** — owner team and primary on-call for the failed service
+
+## Data model
+
+```mermaid
+flowchart LR
+  Person -->|ON_CALL_FOR| Team
+  Person -->|MEMBER_OF| Team
+  Team -->|OWNS| Service
+  Service -->|DEPENDS_ON| Service
+```
+
+- **Service** — `id`, `name`, `layer` (edge/app/data/platform), `tier`, `description`
+- **Team** — `id`, `name`, `slack`
+- **Person** — `id`, `name`, `role`, `handle`
+- **DEPENDS_ON** — `kind`: `sync` (hard failure) or `async` (degraded)
+
+## Setup
+
+### 1. Create CognoDB Cloud instance
+
+1. Sign up at [console.cognodb.com](https://console.cognodb.com/signup)
+2. Create a free **c0** instance
+3. Copy the Bolt URI (`bolt+s://…`) and the generated password for user `cognodb` (shown once)
+
+### 2. Configure environment
+
+```bash
+cp .env.example .env.local
+```
+
+Fill in:
+
+```env
+NEO4J_URI=bolt+s://YOUR-INSTANCE.databases.cognodb.cloud
+NEO4J_USERNAME=cognodb
+NEO4J_PASSWORD=your-generated-password
+```
+
+### 3. Install and seed
+
+Requires Node.js 18+.
+
+```bash
+npm install
+npm run seed
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+## Main Cypher queries
+
+### Blast radius (multi-hop)
+
+```cypher
+MATCH path = (impacted:Service)-[:DEPENDS_ON*1..5]->(failed:Service {id: $failedId})
+RETURN impacted, length(path) AS hops
+```
+
+### Path visualization
+
+```cypher
+MATCH path = (s:Service)-[:DEPENDS_ON*1..5]->(failed:Service {id: $failedId})
+RETURN [n IN nodes(path) | {id: n.id, name: n.name}] AS nodes, length(path) AS hops
+```
+
+### Shared fate (awkward in SQL)
+
+```cypher
+MATCH (a:Service)-[:DEPENDS_ON*1..3]->(shared:Service {id: $failedId})
+MATCH (b:Service)-[:DEPENDS_ON*1..3]->(shared)
+WHERE a.id < b.id
+RETURN a, b, shared
+```
+
+### Who to page
+
+```cypher
+MATCH (failed:Service {id: $failedId})
+MATCH (owner:Team)-[:OWNS]->(failed)
+MATCH (pager:Person)-[:ON_CALL_FOR {shift: 'primary'}]->(owner)
+RETURN pager, owner
+```
+
+All queries are **parameterized** via the official Neo4j driver (`neo4j-driver`).
+
+## Project structure
+
+```
+src/
+  app/           Next.js App Router + API routes
+  components/    Pulse UI (rail, topology, impact drawer)
+  lib/           Neo4j driver, Cypher queries, types
+data/shoply.json Seed data
+scripts/seed.ts  Loads graph into CognoDB
+```
+
+## Deploy
+
+Deploy to Vercel and set the same `NEO4J_*` environment variables in the project settings. Keep your CognoDB instance running until you hear back from Wexa.
+
+## Demo
+
+Try clicking **Redis** or **Payments** to see a dramatic blast radius.
+
+Suggested URL for sharing: `/?fail=redis`
+
+## Screenshots
+
+Add screenshots of the UI here after running locally.
+
+## License
+
+MIT

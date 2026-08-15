@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0b0f14;
+  --surface: #121821;
+  --border: #1e2a36;
+  --text: #e8eef4;
+  --muted: #8b9cb0;
+  --accent: #f5a524;
+  --healthy: #3ddc97;
+  --danger: #ff5c5c;
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 165, 36, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(245, 165, 36, 0);
+  }
+}
+
+.pulse-failed {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-failed {
+    animation: none;
+  }
+}
+
+.react-flow__background {
+  background: transparent !important;
+}
+
+.react-flow__controls button {
+  background: var(--surface) !important;
+  border-color: var(--border) !important;
+  color: var(--text) !important;
+}
+
+.react-flow__controls button:hover {
+  background: #1a2430 !important;
+}
