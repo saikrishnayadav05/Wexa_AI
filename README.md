@@ -119,13 +119,24 @@ Deploy to Vercel and set the same `NEO4J_*` environment variables in the project
 
 ## Demo
 
-Try clicking **Redis** or **Payments** to see a dramatic blast radius.
+Live: **https://wexa-ai-eight.vercel.app**
 
-Suggested URL for sharing: `/?fail=redis`
+Try clicking **Payments** or **Catalog** to see blast radius and on-call details.
+
+Suggested URLs:
+
+- `/?fail=payments`
+- `/?fail=catalog`
 
 ## Screenshots
 
-Add screenshots of the UI here after running locally.
+### Payments failure — checkout path and on-call
+
+![Payments blast radius — Checkout, Web Store, and Mobile API impacted; Riya Sharma on-call](./public/screenshots/payments.png)
+
+### Catalog failure — multi-hop blast across commerce services
+
+![Catalog blast radius — Inventory, Search, Checkout, and edge services impacted; Sara Chen on-call](./public/screenshots/catalog.png)
 
 ## License
 
