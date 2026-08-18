@@ -32,6 +32,59 @@ flowchart LR
 - **Person** — `id`, `name`, `role`, `handle`
 - **DEPENDS_ON** — `kind`: `sync` (hard failure) or `async` (degraded)
 
+## Data flow — where data lives
+
+Pulse does **not** read `shoply.json` when you use the website. CognoDB is the runtime database.
+
+```mermaid
+flowchart LR
+  JSON[data/shoply.json]
+  Seed[npm run seed]
+  DB[(CognoDB Cloud)]
+  API[Next.js API routes]
+  UI[Pulse UI]
+
+  JSON --> Seed --> DB
+  DB --> API --> UI
+```
+
+| Step | What happens |
+|------|----------------|
+| 1. **Seed** | `npm run seed` reads `data/shoply.json` and **writes** nodes and relationships into your CognoDB instance. |
+| 2. **Store** | Services, teams, people, and `DEPENDS_ON` links **live in CognoDB** on Wexa's cloud (not in the repo). |
+| 3. **Query** | When you click a service, the API runs **parameterized Cypher** against CognoDB. |
+| 4. **Display** | The UI shows blast radius, paths, and on-call info from those query results. |
+
+Re-run `npm run seed` any time you change `shoply.json`. Local dev and Vercel both use the **same** CognoDB instance (via `NEO4J_*` env vars).
+
+### View data inside CognoDB
+
+**Option A — Terminal (recommended)**
+
+```bash
+npm run inspect
+```
+
+Prints a summary of everything stored in your CognoDB graph: service count, dependencies, on-call roster.
+
+**Option B — CognoDB Console**
+
+1. Open [console.cognodb.com](https://console.cognodb.com)
+2. Select your **c0** instance
+3. Use the **query / explorer** panel (if available) and run:
+
+```cypher
+MATCH (s:Service) RETURN s LIMIT 25
+```
+
+```cypher
+MATCH (a:Service)-[r:DEPENDS_ON]->(b:Service) RETURN a.name, r.kind, b.name
+```
+
+**Option C — The live app**
+
+If https://wexa-ai-eight.vercel.app shows services and blast radius, the data is in CognoDB and the app is reading it successfully.
+
 ## Setup
 
 ### 1. Create CognoDB Cloud instance
@@ -109,8 +162,9 @@ src/
   app/           Next.js App Router + API routes
   components/    Pulse UI (rail, topology, impact drawer)
   lib/           Neo4j driver, Cypher queries, types
-data/shoply.json Seed data
-scripts/seed.ts  Loads graph into CognoDB
+data/shoply.json   Seed source (loaded into CognoDB once)
+scripts/seed.ts    Writes graph into CognoDB
+scripts/inspect.ts Prints what's stored in CognoDB
 ```
 
 ## Deploy
